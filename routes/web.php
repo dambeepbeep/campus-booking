@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 // use App\Livewire\Bookings;
 // use App\Livewire\Categories;
 // use App\Livewire\Facilities;

@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\Booking;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Enums\BookingStatus;
+use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
 /**
