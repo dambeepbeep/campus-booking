@@ -2,64 +2,65 @@
 
 namespace App\Policies;
 
+use App\Enums\MaintenanceStatus;
 use App\Models\MaintenanceRequest;
 use App\Models\User;
 
 class MaintenanceRequestPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, MaintenanceRequest $maintenanceRequest): bool
-    {
-        return false;
+    public function view(
+        User $user,
+        MaintenanceRequest $maintenanceRequest
+    ): bool {
+        return $user->isAdmin()
+            || $user->isStaff()
+            || $user->id === $maintenanceRequest->reported_by;
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
+        return true;
+    }
+
+    public function update(
+        User $user,
+        MaintenanceRequest $maintenanceRequest
+    ): bool {
+        return $user->isAdmin()
+            || $user->isStaff()
+            || (
+                $user->id === $maintenanceRequest->reported_by
+                && $maintenanceRequest->status === MaintenanceStatus::Open
+            );
+    }
+
+    public function delete(
+        User $user,
+        MaintenanceRequest $maintenanceRequest
+    ): bool {
+        return $user->isAdmin()
+            || (
+                $user->id === $maintenanceRequest->reported_by
+                && $maintenanceRequest->status === MaintenanceStatus::Open
+            );
+    }
+
+    public function restore(
+        User $user,
+        MaintenanceRequest $maintenanceRequest
+    ): bool {
         return false;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, MaintenanceRequest $maintenanceRequest): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, MaintenanceRequest $maintenanceRequest): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, MaintenanceRequest $maintenanceRequest): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, MaintenanceRequest $maintenanceRequest): bool
-    {
+    public function forceDelete(
+        User $user,
+        MaintenanceRequest $maintenanceRequest
+    ): bool {
         return false;
     }
 }
