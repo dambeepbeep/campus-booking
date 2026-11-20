@@ -13,6 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class CreateBookingAction
 {
+    /**
+     * @param  array{facility_id: int, start_time: string, end_time: string, purpose: string}  $data
+     */
     public function execute(User $user, array $data): Booking
     {
         Gate::forUser($user)->authorize('create', Booking::class);

@@ -13,6 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateBookingAction
 {
+    /**
+     * @param  array{facility_id: int, start_time: string, end_time: string, purpose: string}  $data
+     */
     public function execute(
         User $user,
         Booking $booking,
