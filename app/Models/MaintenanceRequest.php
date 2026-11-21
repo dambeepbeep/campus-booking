@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property MaintenanceStatus $status
+ */
 class MaintenanceRequest extends Model
 {
     /** @use HasFactory<MaintenanceRequestFactory> */
