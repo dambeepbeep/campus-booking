@@ -2,65 +2,64 @@
 
 namespace App\Policies;
 
+use App\Enums\MaintenanceStatus;
 use App\Models\MaintenanceRequest;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class MaintenanceRequestPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Can any authenticated user view the maintenance request list?
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Can the user view a single request? Admins and staff see
+     * everything; regular users see only their own requests (the list
+     * query scopes accordingly).
      */
     public function view(User $user, MaintenanceRequest $maintenanceRequest): bool
     {
-        return false;
+        return $user->isAdmin() || $user->isStaff() || $this->isOwner($user, $maintenanceRequest);
     }
 
     /**
-     * Determine whether the user can create models.
+     * Anyone signed in can report a new maintenance problem.
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Editing is allowed for admins and staff, and for the owner of a
+     * request that is still open. Once work has started, only staff/admins.
      */
     public function update(User $user, MaintenanceRequest $maintenanceRequest): bool
     {
-        return false;
+        return $user->isAdmin() || $user->isStaff()
+            || ($this->isOwner($user, $maintenanceRequest) && $maintenanceRequest->status === MaintenanceStatus::Open);
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Deleting follows the same rule as editing: only while the
+     * request is still open.
      */
     public function delete(User $user, MaintenanceRequest $maintenanceRequest): bool
     {
-        return false;
+        return $user->isAdmin()
+            || ($this->isOwner($user, $maintenanceRequest) && $maintenanceRequest->status === MaintenanceStatus::Open);
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * The owner of a request is the user whose account it was
+     * reported under (the `reported_by` column).
      */
-    public function restore(User $user, MaintenanceRequest $maintenanceRequest): bool
+    private function isOwner(User $user, MaintenanceRequest $maintenanceRequest): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, MaintenanceRequest $maintenanceRequest): bool
-    {
-        return false;
+        return $user->id === $maintenanceRequest->reported_by;
     }
 }
