@@ -27,7 +27,22 @@ class FacilityPolicy
         return $user->isAdmin();
     }
 
+    public function toggleStatus(User $user, Facility $facility): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function delete(User $user, Facility $facility): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function restore(User $user, Facility $facility): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function forceDelete(User $user, Facility $facility): bool
     {
         return $user->isAdmin();
     }
