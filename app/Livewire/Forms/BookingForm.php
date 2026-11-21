@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Livewire\Form;
 
 class BookingForm extends Form
@@ -15,6 +16,9 @@ class BookingForm extends Form
 
     public string $purpose = '';
 
+    /**
+     * @return array<string, list<string|Exists>>
+     */
     protected function rules(): array
     {
         return [
@@ -42,6 +46,9 @@ class BookingForm extends Form
         ];
     }
 
+    /**
+     * @return array{facility_id: int, start_time: string, end_time: string, purpose: string}
+     */
     public function validateForSubmission(): array
     {
         $this->purpose = trim(strip_tags($this->purpose));
