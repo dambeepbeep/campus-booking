@@ -25,7 +25,7 @@ class StoreMaintenanceRequestRequest extends FormRequest
      * forces it to 'open' on the server side
      * (see CreateMaintenanceRequestAction::execute).
      *
-     * @return array<string, string>
+     * @return array<string, array<int, string>>
      */
     public function rules(): array
     {
