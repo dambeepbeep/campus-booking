@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 use App\Actions\Bookings\UpdateBookingAction;
 use Livewire\Attributes\Locked;
 use App\Actions\Bookings\DeleteBookingAction;
+use App\Actions\Bookings\ReviewBookingAction;
+use App\Enums\BookingStatus;
 
 new #[Title('My Bookings')] class extends Component
 {
@@ -32,8 +34,40 @@ new #[Title('My Bookings')] class extends Component
     public string $search = '';
 
     public string $statusFilter = '';
+    public ?string $reviewMessage = null;
+    #[Locked]
+    public array $reviewSnapshots = [];
     #[Locked]
     public ?int $editingBookingId = null;
+
+    #[Computed]
+    public function pendingRequests()
+    {
+        Gate::authorize('review', Booking::class);
+
+        $bookings = Booking::query()->with(['user', 'facility'])
+            ->where('status', BookingStatus::Pending->value)->orderBy('start_time')->get();
+        $this->reviewSnapshots = $bookings->mapWithKeys(fn ($booking) => [$booking->id => $booking->reviewFingerprint()])->all();
+
+        return $bookings;
+    }
+
+    public function approveBooking(int $bookingId, ReviewBookingAction $action): void
+    {
+        $this->reviewBooking($bookingId, BookingStatus::Approved, $action);
+    }
+
+    public function rejectBooking(int $bookingId, ReviewBookingAction $action): void
+    {
+        $this->reviewBooking($bookingId, BookingStatus::Rejected, $action);
+    }
+
+    private function reviewBooking(int $bookingId, BookingStatus $decision, ReviewBookingAction $action): void
+    {
+        $updated = $action->execute(Auth::user(), $bookingId, $decision, $this->reviewSnapshots[$bookingId] ?? '');
+        $this->reviewMessage = $updated ? 'Booking '.$decision->value.'.' : 'This request has changed or is no longer pending. Please review the current details.';
+        unset($this->pendingRequests, $this->bookings);
+    }
 
     #[Computed]
     public function facilities()
@@ -172,6 +206,31 @@ new #[Title('My Bookings')] class extends Component
         <flux:heading size="xl">My bookings</flux:heading>
         <flux:text class="mt-2">Book a campus facility and keep track of your requests.</flux:text>
     </div>
+
+    @can('review', \App\Models\Booking::class)
+        <section class="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:heading size="lg">Pending requests</flux:heading>
+            @if ($reviewMessage)
+                <flux:text role="status">{{ $reviewMessage }}</flux:text>
+            @endif
+            @forelse ($this->pendingRequests as $request)
+                <article wire:key="review-{{ $request->id }}" class="flex flex-col gap-4 border-t border-zinc-100 py-4 sm:flex-row sm:items-start sm:justify-between dark:border-zinc-800">
+                    <div class="space-y-1">
+                        <flux:heading>{{ $request->facility?->name ?? 'Facility unavailable' }}</flux:heading>
+                        <flux:text>Requested by {{ $request->user?->name ?? 'User unavailable' }}</flux:text>
+                        <flux:text>{{ $request->start_time->format('d M Y, H:i') }} – {{ $request->end_time->format('d M Y, H:i') }} UTC</flux:text>
+                        <flux:text class="break-words">{{ $request->purpose }}</flux:text>
+                    </div>
+                    <div class="flex gap-2">
+                        <flux:button size="sm" variant="primary" wire:click="approveBooking({{ $request->id }})" wire:loading.attr="disabled" wire:target="approveBooking,rejectBooking">Approve</flux:button>
+                        <flux:button size="sm" variant="danger" wire:click="rejectBooking({{ $request->id }})" wire:loading.attr="disabled" wire:target="approveBooking,rejectBooking">Reject</flux:button>
+                    </div>
+                </article>
+            @empty
+                <flux:text>No pending requests.</flux:text>
+            @endforelse
+        </section>
+    @endcan
 
     @if (session()->has('booking-success'))
         <flux:text role="status">

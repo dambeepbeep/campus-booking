@@ -25,23 +25,23 @@
     <main>
         <section class="welcome-hero">
             <div class="welcome-copy">
-                <p class="welcome-context">YOUR CAMPUS, OPENED UP</p>
-                <h1>Find your<br><span>space.</span></h1>
-                <p class="welcome-intro">From study sessions to big ideas, find the campus space that fits what you need to do.</p>
+                <p class="welcome-context">CAMPUS FACILITY BOOKING</p>
+                <h1>Book a campus<br><span>facility.</span></h1>
+                <p class="welcome-intro">Browse available facilities, submit a booking request, and report maintenance problems.</p>
                 <div class="welcome-actions">
                     <a class="welcome-primary" href="{{ auth()->check() ? route('facilities.index') : route('login') }}">Explore facilities <span aria-hidden="true">→</span></a>
                     <a class="welcome-secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
                 </div>
-                <p class="welcome-tagline">Find it. Book it. Use it.</p>
+                <p class="welcome-tagline">Manage your bookings and reports in one place.</p>
             </div>
             <div class="campus-panel">
-                <div class="campus-panel-top"><span>THE RUANG CAMPUS</span><span>SPACE TO DO MORE</span></div>
-                <div class="campus-scene" data-campus-scene aria-label="Illustration of campus buildings. Drag to rotate." role="img"><div class="campus-fallback">A little more room<br>for big ideas.</div></div>
-                <div class="campus-panel-bottom"><span>Made for campus life.</span><span>Drag to explore ↔</span></div>
+                <div class="campus-panel-top"><span>CAMPUS FACILITIES</span><span>ILLUSTRATION</span></div>
+                <div class="campus-scene" data-campus-scene aria-label="Illustration of campus buildings. Drag to rotate." role="img"><div class="campus-fallback">Campus facility booking</div></div>
+                <div class="campus-panel-bottom"><span>Campus illustration</span><span>Drag to rotate ↔</span></div>
             </div>
         </section>
         <section id="how-it-works" class="welcome-how">
-            <div><p class="welcome-section-label">A BETTER WAY TO SHARE SPACE</p><h2>Room for what<br>matters.</h2></div>
+            <div><p class="welcome-section-label">HOW IT WORKS</p><h2>Book and manage<br>campus spaces.</h2></div>
             <div class="welcome-steps">
                 <div><span>01</span><h3>Find your place</h3><p>Explore campus facilities and choose a space for your activity.</p></div>
                 <div><span>02</span><h3>Make your booking</h3><p>Choose a time, submit your request, and follow its status.</p></div>
@@ -49,6 +49,6 @@
             </div>
         </section>
     </main>
-    <footer class="welcome-footer"><strong>ruang.</strong><span>Find it. Book it. Use it.</span><span>Made for campus life.</span></footer>
+    <footer class="welcome-footer"><strong>ruang.</strong><span>Campus facility booking</span></footer>
 </body>
 </html>

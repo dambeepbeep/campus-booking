@@ -102,6 +102,29 @@ it('shows only the logged-in users bookings', function () {
         ->assertDontSee('Another users private session');
 });
 
+it('shows a student pending booking to staff and admins for review', function () {
+    $student = User::factory()->create();
+    $facility = Facility::factory()->create();
+    $start = now()->addDay()->setTime(10, 0);
+
+    Livewire::actingAs($student)
+        ->test('pages::bookings.index')
+        ->set('form.facility_id', $facility->id)
+        ->set('form.start_time', $start->format('Y-m-d\TH:i'))
+        ->set('form.end_time', $start->copy()->addHour()->format('Y-m-d\TH:i'))
+        ->set('form.purpose', 'Student booking for review')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $this->assertDatabaseHas('bookings', ['user_id' => $student->id, 'status' => 'pending']);
+
+    foreach ([User::factory()->staff()->create(), User::factory()->admin()->create()] as $reviewer) {
+        Livewire::actingAs($reviewer)
+            ->test('pages::bookings.index')
+            ->assertSee('Student booking for review');
+    }
+});
+
 it('blocks access to another users booking', function (string $method) {
     $user = User::factory()->create();
     $otherUser = User::factory()->create();
