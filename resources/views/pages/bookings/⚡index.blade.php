@@ -167,10 +167,10 @@ new #[Title('My Bookings')] class extends Component
 };
 ?>
 
-<div class="space-y-6">
+<div class="mx-auto max-w-6xl space-y-6 py-4">
     <div>
-        <flux:heading size="xl">My Bookings</flux:heading>
-        <flux:text>Your campus facility booking requests.</flux:text>
+        <flux:heading size="xl">My bookings</flux:heading>
+        <flux:text class="mt-2">Book a campus facility and keep track of your requests.</flux:text>
     </div>
 
     @if (session()->has('booking-success'))
@@ -181,7 +181,7 @@ new #[Title('My Bookings')] class extends Component
 
     <form
         wire:submit="save"
-        class="space-y-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700"
+        class="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900"
     >
         <flux:heading size="lg">
             {{ $editingBookingId !== null ? 'Edit Booking' : 'Create Booking' }}
@@ -261,34 +261,28 @@ new #[Title('My Bookings')] class extends Component
         </flux:select>
     </div>
 
-    <div class="space-y-4">
+    <div>
+        <flux:heading size="lg" class="mb-4">Your bookings</flux:heading>
+        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
         @forelse ($this->bookings as $booking)
-            <div
+            <article
                 wire:key="booking-{{ $booking->id }}"
-                class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700"
+                class="flex flex-col gap-4 border-b border-zinc-100 p-5 last:border-b-0 sm:flex-row sm:items-start sm:justify-between dark:border-zinc-800"
             >
-                <flux:heading>
-                    {{ $booking->facility->name }}
-                </flux:heading>
-
-                <flux:text>
-                    {{ $booking->start_time->format('d M Y, H:i') }}
-                    to
-                    {{ $booking->end_time->format('d M Y, H:i') }}
-                </flux:text>
-
-                <flux:text>
-                    Purpose: {{ $booking->purpose }}
-                </flux:text>
-
-                <flux:text>
-                    Status: {{ ucfirst($booking->status->value) }}
-                </flux:text>
+                <div class="min-w-0 space-y-2">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <flux:heading>{{ $booking->facility->name }}</flux:heading>
+                        <flux:badge size="sm" :color="match ($booking->status->value) { 'approved' => 'green', 'pending' => 'amber', 'rejected' => 'red', default => 'zinc' }">{{ ucfirst($booking->status->value) }}</flux:badge>
+                    </div>
+                    <flux:text>{{ $booking->start_time->format('d M Y, H:i') }} – {{ $booking->end_time->format('d M Y, H:i') }} UTC</flux:text>
+                    <flux:text class="break-words">{{ $booking->purpose }}</flux:text>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
                 @can('update', $booking)
                     <flux:button
                         type="button"
                         wire:click="edit({{ $booking->id }})"
-                        class="mt-3"
+                        size="sm"
                     >
                         Edit
                     </flux:button>
@@ -302,17 +296,17 @@ new #[Title('My Bookings')] class extends Component
                         wire:confirm="Delete this booking? This cannot be undone."
                         wire:loading.attr="disabled"
                         wire:target="delete"
-                        class="mt-3"
+                        size="sm"
                     >
                         Delete
                     </flux:button>
                 @endcan
-            </div>
+                </div>
+            </article>
         @empty
-            <flux:text>
-                No bookings match your search or filters.
-            </flux:text>
+            <div class="p-6"><flux:text>No bookings match your search or filters. Try changing your search or create a booking above.</flux:text></div>
         @endforelse
+        </div>
     </div>
 
     {{ $this->bookings->links() }}

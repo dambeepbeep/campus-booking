@@ -115,7 +115,7 @@ new class extends Component
     {
         return match ($status) {
             MaintenanceStatus::Open => 'amber',
-            MaintenanceStatus::InProgress => 'blue',
+            MaintenanceStatus::InProgress => 'amber',
             MaintenanceStatus::Resolved => 'green',
         };
     }
@@ -211,7 +211,7 @@ new class extends Component
 
 <div x-data="{ toast: null, open: false, id: null }"
      x-on:notify="toast = $event.detail?.message ?? 'Updated'; setTimeout(() => toast = null, 3000)"
-     class="px-6 py-8">
+     class="mx-auto max-w-6xl py-4">
     <style>[x-cloak]{display:none !important}</style>
 
 
@@ -222,9 +222,10 @@ new class extends Component
     </div>
 
     <flux:heading size="xl">Maintenance requests</flux:heading>
+    <flux:text class="mt-2">Report a problem and follow its progress.</flux:text>
 
     <!-- Create form -->
-    <form wire:submit="create" class="mt-4 grid gap-4">
+    <form wire:submit="create" class="mt-6 grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <flux:input wire:model="title" name="title" label="Title" placeholder="What broke?" />
             <flux:select wire:model="facility_id" name="facility_id" label="Facility">
@@ -234,6 +235,7 @@ new class extends Component
                 @endforeach
             </flux:select>
             <flux:select wire:model="priority" name="priority" label="Priority">
+                <option value="">Choose a priority…</option>
                 @foreach ($this->priorityOptions() as $option)
                 <option value="{{ $option['value'] }}" @if ($priority === $option['value']) selected @endif>{{ $option['label'] }}</option>
                 @endforeach
@@ -248,7 +250,7 @@ new class extends Component
     <!-- Filters: search + status tabs -->
     <div x-data="{ activeTab: 'all' }" class="mt-6 flex flex-wrap items-center gap-4">
         <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search by title…" class="w-56" />
-        <div class="flex gap-2">
+        <div class="flex max-w-full gap-2 overflow-x-auto">
             @foreach ($this->statusTabOptions() as $option)
             <flux:button
                 variant="outline"
@@ -261,46 +263,59 @@ new class extends Component
     </div>
 
     <!-- List -->
-    <flux:table class="mt-4">
+    <div class="mt-4 rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+    <flux:table class="w-full min-w-[900px] [&_[data-flux-column]:first-child]:ps-6 [&_[data-flux-cell]:first-child]:ps-6 [&_[data-flux-column]:last-child]:pe-6 [&_[data-flux-cell]:last-child]:pe-6">
         <flux:table.columns>
+            <flux:table.column class="w-[26%]">Report</flux:table.column>
             <flux:table.column>Status</flux:table.column>
-            <flux:table.column>Title</flux:table.column>
             <flux:table.column>Priority</flux:table.column>
             <flux:table.column>Facility</flux:table.column>
             <flux:table.column>Reporter</flux:table.column>
             <flux:table.column>Reported</flux:table.column>
-            <flux:table.column align="end">Actions</flux:table.column>
+            <flux:table.column align="end" class="w-24">Actions</flux:table.column>
         </flux:table.columns>
         <flux:table.rows>
             @forelse ($this->queryRequests()->paginate(10) as $request)
             <flux:table.row :key="$request->id">
+                <flux:table.cell variant="strong" class="whitespace-normal break-words">{{ $request->title }}</flux:table.cell>
                 <flux:table.cell>
                     <flux:badge :color="$this->statusColor($request->status)">{{ $this->statusLabel($request->status) }}</flux:badge>
                 </flux:table.cell>
-                <flux:table.cell class="font-medium">{{ $request->title }}</flux:table.cell>
                 <flux:table.cell>{{ $this->priorityLabel($request->priority) }}</flux:table.cell>
                 <flux:table.cell>{{ $request->facility->name }}</flux:table.cell>
                 <flux:table.cell>{{ $request->reporter->name }}</flux:table.cell>
                 <flux:table.cell>{{ $request->created_at->format('M j, Y') }}</flux:table.cell>
-                <flux:table.cell align="end" class="flex justify-end gap-2">
-                    <flux:button x-on:click="$wire.edit({{ $request->id }})">Edit</flux:button>
-                    @if ($this->canViewAll())
-                    <flux:select x-on:change="$wire.setStatus({{ $request->id }}, $event.target.value)">
-                        @foreach ($this->statuses() as $status)
-                        <option value="{{ $status->value }}" @if ($request->status === $status) selected @endif>{{ $this->statusLabel($status) }}</option>
-                        @endforeach
-                    </flux:select>
-                    @endif
-                    <flux:button variant="outline" x-on:click="open = true; id = {{ $request->id }}">Delete</flux:button>
+                <flux:table.cell align="end">
+                    <flux:dropdown position="bottom" align="end">
+                        <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" aria-label="Actions for {{ $request->title }}" />
+                        <flux:menu>
+                            @can('update', $request)
+                                <flux:menu.item icon="pencil-square" x-on:click="$wire.edit({{ $request->id }})">Edit report</flux:menu.item>
+                            @endcan
+                            @if ($this->canViewAll())
+                                <flux:menu.separator />
+                                @foreach ($this->statuses() as $status)
+                                    @if ($request->status !== $status)
+                                        <flux:menu.item x-on:click="$wire.setStatus({{ $request->id }}, '{{ $status->value }}')">Mark {{ $this->statusLabel($status) }}</flux:menu.item>
+                                    @endif
+                                @endforeach
+                            @endif
+                            @can('delete', $request)
+                                <flux:menu.separator />
+                                <flux:menu.item icon="trash" x-on:click="open = true; id = {{ $request->id }}">Delete report</flux:menu.item>
+                            @endcan
+                        </flux:menu>
+                    </flux:dropdown>
                 </flux:table.cell>
             </flux:table.row>
             @empty
             <flux:table.row>
-                <flux:table.cell colspan="6">No maintenance requests yet.</flux:table.cell>
+                <flux:table.cell colspan="7">No maintenance requests match your filters.</flux:table.cell>
             </flux:table.row>
             @endforelse
         </flux:table.rows>
     </flux:table>
+    </div>
 
     {{ $this->queryRequests()->paginate(10)->links() }}
 
