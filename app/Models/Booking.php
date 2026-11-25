@@ -33,6 +33,14 @@ class Booking extends Model
         ];
     }
 
+    public function reviewFingerprint(): string
+    {
+        return hash('sha256', json_encode([
+            $this->user_id, $this->facility_id, $this->getRawOriginal('start_time'),
+            $this->getRawOriginal('end_time'), $this->purpose,
+        ], JSON_THROW_ON_ERROR));
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

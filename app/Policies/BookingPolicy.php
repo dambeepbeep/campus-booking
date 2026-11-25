@@ -25,6 +25,11 @@ class BookingPolicy
         return true;
     }
 
+    public function review(User $user): bool
+    {
+        return $user->isAdmin() || $user->isStaff();
+    }
+
     public function update(User $user, Booking $booking): bool
     {
         return $user->id === $booking->user_id

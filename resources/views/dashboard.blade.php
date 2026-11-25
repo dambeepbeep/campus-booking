@@ -14,7 +14,7 @@
     <div class="mx-auto max-w-6xl space-y-8 py-4">
         <div class="flex flex-wrap items-end justify-between gap-5 rounded-2xl bg-[#e3f0e9] px-6 py-8 sm:px-8 dark:bg-teal-950/50">
             <div>
-                <p class="text-sm font-medium text-teal-800 dark:text-teal-300">Your campus, opened up</p>
+                <p class="text-sm font-medium text-teal-800 dark:text-teal-300">Campus facility booking</p>
                 <h1 class="mt-3 text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">Hello, {{ $user->name }}.</h1>
                 <p class="mt-3 max-w-lg text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">Find a space, keep track of your bookings, and see how your reports are progressing.</p>
             </div>
