@@ -110,7 +110,7 @@ new #[Title('Categories')] class extends Component
 };
 ?>
 
-<div class="space-y-6">
+<div class="mx-auto max-w-6xl space-y-6 py-4">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <flux:heading size="xl">Categories</flux:heading>
@@ -173,24 +173,26 @@ new #[Title('Categories')] class extends Component
                             </td>
                             @if (auth()->user()?->isAdmin())
                                 <td class="whitespace-nowrap px-4 py-3 text-right text-sm">
-                                    <div class="inline-flex items-center gap-2">
+                                    <flux:dropdown position="bottom" align="end">
+                                        <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" aria-label="Actions for {{ $category->name }}" />
+                                        <flux:menu>
                                         @can('update', $category)
-                                            <flux:button size="sm" variant="ghost" wire:click="openEditModal({{ $category->id }})">
+                                            <flux:menu.item icon="pencil-square" wire:click="openEditModal({{ $category->id }})">
                                                 Edit
-                                            </flux:button>
+                                            </flux:menu.item>
                                         @endcan
 
                                         @can('delete', $category)
-                                            <flux:button
-                                                size="sm"
-                                                variant="danger"
+                                            <flux:menu.item
+                                                icon="trash"
                                                 wire:click="delete({{ $category->id }})"
                                                 wire:confirm="Are you sure you want to delete this category?"
                                             >
                                                 Delete
-                                            </flux:button>
+                                            </flux:menu.item>
                                         @endcan
-                                    </div>
+                                        </flux:menu>
+                                    </flux:dropdown>
                                 </td>
                             @endif
                         </tr>
