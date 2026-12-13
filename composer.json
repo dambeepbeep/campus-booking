@@ -1,11 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "dambeepbeep/ruang",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
+    "description": "Ruang: campus facility booking and maintenance reporting, built with Laravel and Livewire.",
     "keywords": [
         "laravel",
-        "framework"
+        "livewire",
+        "booking",
+        "campus",
+        "maintenance"
     ],
     "license": "MIT",
     "require": {
