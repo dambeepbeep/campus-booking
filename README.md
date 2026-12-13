@@ -32,6 +32,7 @@
 - [Getting Started](#-getting-started)
 - [Testing and Code Quality](#-testing-and-code-quality)
 - [Team](#-team)
+- [License](#-license)
 
 ---
 
@@ -255,3 +256,9 @@ Built as a team project.
 | [@izzullun](https://github.com/izzullun) | Contributor |
 | [@Ahmdnashrullah](https://github.com/Ahmdnashrullah) | Contributor |
 | [@aniqqnafan](https://github.com/aniqqnafan) | Contributor |
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
